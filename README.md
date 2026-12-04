@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/news-image-20261203/DrunkTrader/news-image-20261203/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![reward](https://make.fun/badge/news-image-20261203/DrunkTrader/news-image-20261203/reward.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 
-One front page for Thursday 3 December 2026: 27 stories across tech, markets, war, health, climate, politics, science, culture and law. A numbers strip, three lead stories, ten illustrated cards, a world map with pins 1 to 13, a list of 14 more stories, and a date-check strip of nearby events that are not 3 December news. Every story is tagged CONFIRMED, OFFICIAL or REPORTED.
+One front page for Thursday 3 December 2026: 29 stories across war, tech, markets, health, climate, politics, diplomacy, science, culture and law. A numbers strip, three lead stories with why each matters, ten illustrated scenes, a world map with pins 1 to 13, a list of 16 more stories, and a date-check strip of nearby events that are not 3 December news. Every story is tagged CONFIRMED, OFFICIAL or REPORTED.
 
 - `entry.png`: the contest image, 1024 × 1024, drawn at 2048 and downsampled.
 - `sources.csv`: every printed word and number, one row each, with source, date basis, how it was checked and a link. `build.py` reads nothing else for its text.
