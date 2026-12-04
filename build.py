@@ -393,8 +393,8 @@ def chip(pen, right, mid, status, size):
 
 def story_card(pen, r, x, y, w, h, big):
     n = int(r["Number"])
-    ph, pad = (86, 12) if big else (58, 8)
-    hs, hl, ds, dl = (19.5, 22, 12, 14.5) if big else (13.5, 16, 10.5, 12.5)
+    ph, pad = (112, 12) if big else (68, 8)
+    hs, hl, ds, dl = (19.5, 22, 12, 14.5) if big else (13.5, 15.5, 10.5, 12.3)
     pen.rectangle([x, y, x + w, y + h], fill=CARD, outline=RULE, width=1)
     # draw the scene on its own tile so nothing spills outside the panel
     tile = Image.new("RGB", (round(w * pen.k), round(ph * pen.k)), PAPER)
@@ -404,12 +404,12 @@ def story_card(pen, r, x, y, w, h, big):
     metric(pen, x + w - pad + 2, y + (10 if big else 7), r["Metric"], 13 if big else 9.5)
     ty = y + ph + (8 if big else 6)
     pen.text(x + pad, ty, r["Tag"], 11.5 if big else 9.5, SANS_B, RED)
-    ty += 14 if big else 12
+    ty += 14 if big else 11
     for line in wrap(pen, r["Headline"], hs, SERIF_B, w - 2 * pad, 2):
         pen.text(x + pad, ty, line, hs, SERIF_B, INK)
         ty += hl
     ty += 3 if big else 2
-    for line in wrap(pen, r["Deck"], ds, SANS, w - 2 * pad, 2 if big else 3):
+    for line in wrap(pen, r["Deck"], ds, SANS, w - 2 * pad, 2):
         pen.text(x + pad, ty, line, ds, SANS, (60, 60, 64))
         ty += dl
     if big:
@@ -498,36 +498,38 @@ def main():
     pen.image = im
 
     # masthead
-    pen.rectangle([0, 0, W, 96], fill=NAVY)
-    pen.text(16, 8, "THE WORLD IN ONE DAY", 12.5, SANS_B, GOLD)
-    pen.text(W - 16, 8, f"{len(stories)} STORIES · SOURCES ON EVERY STORY · TIMES UTC", 11, SANS_B, (200, 206, 220), "ra")
-    pen.text(14, 20, "Thursday 3 December 2026", 42, SERIF_B, WHITE)
-    pen.text(16, 74, "A Russian missile hits a Kyiv mall, bitcoin sinks on an AI encryption alarm and Nvidia's Huang faces the Senate.", 14, SANS, (226, 230, 238))
-    pen.rectangle([0, 96, W, 100], fill=RED)
+    pen.rectangle([0, 0, W, 90], fill=NAVY)
+    pen.text(16, 7, "THE WORLD IN ONE DAY", 12, SANS_B, GOLD)
+    pen.text(W - 16, 7, f"{len(stories)} STORIES · 13 DRAWN SCENES · SOURCES ON EVERY STORY · TIMES UTC", 10.5, SANS_B, (200, 206, 220), "ra")
+    pen.text(14, 17, "Thursday 3 December 2026", 40, SERIF_B, WHITE)
+    deck = "Russian missile kills four at a Kyiv mall · Bitcoin hits a two-year low on an AI encryption alarm · Nvidia's Huang grilled by senators"
+    assert pen.length(deck, 13.5, SANS) <= W - 32
+    pen.text(16, 69, deck, 13.5, SANS, (226, 230, 238))
+    pen.rectangle([0, 90, W, 94], fill=RED)
 
-    # Thursday in numbers
-    pen.text(16, 104, "THURSDAY IN NUMBERS", 10.5, SANS_B, RED)
-    cw = (W - 32) / 6
+    # Thursday in numbers: stacked label, then six figures
+    pen.text(16, 108, "THURSDAY", 11, SANS_B, RED)
+    pen.text(16, 122, "IN NUMBERS", 11, SANS_B, RED)
+    cw = (W - 32 - 86) / 6
     for i, r in enumerate(nums):
-        cx = 16 + i * cw
-        if i:
-            pen.line([cx - 6, 120, cx - 6, 166], fill=RULE, width=1)
-        pen.text(cx, 117, r["Headline"], 22, SANS_B, INK)
-        pen.text(cx + pen.length(r["Headline"], 22, SANS_B) + 2, 119, r["Number"], 10, SANS_B, RED)
-        for j, line in enumerate(wrap(pen, r["Deck"], 10.5, SANS, cw - 14, 2)):
-            pen.text(cx, 145 + j * 12, line, 10.5, SANS, (70, 70, 74))
-    pen.line([16, 172, W - 16, 172], fill=INK, width=1.2)
+        cx = 102 + i * cw
+        pen.line([cx - 7, 100, cx - 7, 152], fill=RULE, width=1)
+        pen.text(cx, 97, r["Headline"], 23, SANS_B, INK)
+        pen.text(cx + pen.length(r["Headline"], 23, SANS_B) + 2, 100, r["Number"], 10, SANS_B, RED)
+        for j, line in enumerate(wrap(pen, r["Deck"], 10.5, SANS, cw - 12, 2)):
+            pen.text(cx, 127 + j * 12, line, 10.5, SANS, (70, 70, 74))
+    pen.line([16, 158, W - 16, 158], fill=INK, width=1.2)
 
     # three lead stories, then ten cards
     hw = (W - 32 - 20) / 3
     for i, r in enumerate(hero):
-        story_card(pen, r, 16 + i * (hw + 10), 176, hw, 228, True)
+        story_card(pen, r, 16 + i * (hw + 10), 163, hw, 250, True)
     sw = (W - 32 - 32) / 5
     for i, r in enumerate(cards):
-        story_card(pen, r, 16 + (i % 5) * (sw + 8), 410 + (i // 5) * 170, sw, 165, False)
+        story_card(pen, r, 16 + (i % 5) * (sw + 8), 419 + (i // 5) * 170, sw, 164, False)
 
     # map and the numbered list
-    top, bot = 752, 958
+    top, bot = 759, 958
     pen.rectangle([16, top, 404, bot], fill=CARD, outline=RULE, width=1)
     pen.rectangle([16, top, 404, top + 20], fill=NAVY)
     pen.text(24, top + 10, "THE DAY ON THE MAP", 10.5, SANS_B, WHITE, "lm")
@@ -541,18 +543,22 @@ def main():
     pen.text(W - 24, top + 10, f"{len(lst)} MORE STORIES · ALL SOURCED", 9.5, SANS_B, (200, 206, 220), "rm")
     per = len(lst) // 2
     colw, rh = (W - 16 - 412) / 2, (bot - top - 26) / per
-    for i, r in enumerate(lst):
+    for i, r in enumerate(lst):  # one line each: number, tag, headline, then the source flush right
         lx, ly = 420 + (i // per) * colw, top + 25 + (i % per) * rh
-        pen.ellipse([lx, ly + 1, lx + 14, ly + 15], fill=RED)
-        pen.text(lx + 7, ly + 8.2, r["Number"], 8, SANS_B, WHITE, "mm")
-        head = f"{r['Tag']}: "
-        pen.text(lx + 19, ly + 1, head, 10.5, SANS_B, RED)
-        wrap(pen, r["Headline"], 10.5, SANS_SB, colw - 28 - pen.length(head, 10.5, SANS_B), 1)
-        pen.text(lx + 19 + pen.length(head, 10.5, SANS_B), ly + 1, r["Headline"], 10.5, SANS_SB, INK)
-        pen.ellipse([lx + 19, ly + 15, lx + 23.5, ly + 19.5], fill=STATUS[r["Status"]])
-        pen.text(lx + 27, ly + 17.3, f"{r['Source']} · {r['Status'].lower()}", 8.5, SANS, GREY, "lm")
+        mid, right = ly + rh / 2 - 1.5, lx + colw - 14
         if i % per:
-            pen.line([lx, ly - 1.5, lx + colw - 12, ly - 1.5], fill=(232, 226, 214), width=0.8)
+            pen.line([lx, ly - 1, right, ly - 1], fill=(232, 226, 214), width=0.8)
+        pen.ellipse([lx, mid - 7, lx + 14, mid + 7], fill=RED)
+        pen.text(lx + 7, mid + 0.3, r["Number"], 8, SANS_B, WHITE, "mm")
+        src = r["Source"].split(" · ")[0].upper()
+        sw_ = pen.length(src, 8, SANS_B)
+        pen.text(right, mid, src, 8, SANS_B, GREY, "rm")
+        pen.ellipse([right - sw_ - 8, mid - 2.5, right - sw_ - 3, mid + 2.5], fill=STATUS[r["Status"]])
+        head = f"{r['Tag']}  "
+        pen.text(lx + 19, mid, head, 10, SANS_B, RED, "lm")
+        hx = lx + 19 + pen.length(head, 10, SANS_B)
+        wrap(pen, r["Headline"], 11, SANS, right - sw_ - 14 - hx, 1)
+        pen.text(hx, mid, r["Headline"], 11, SANS, INK, "lm")
 
     # date check and legend
     pen.rectangle([16, 964, W - 16, 990], fill=(252, 240, 200), outline=GOLD, width=1)
