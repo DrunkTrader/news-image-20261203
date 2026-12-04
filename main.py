@@ -1,19 +1,32 @@
-"""Write the pre-rendered edition into the make.fun runner's output directory.
+"""Entry point for make.fun: put our 3 December 2026 front page where the grader looks.
 
-The grader reads /output/entry.png. For a local run, set MAKEFUN_OUTPUT_DIR:
-
-    MAKEFUN_OUTPUT_DIR=build/out python main.py
+The page is drawn ahead of time by build.py (it needs fonts and Pillow, the
+grader's sandbox may have neither), so this only checks the file and copies it.
+Output goes to /output, or to $MAKEFUN_OUTPUT_DIR for a local try.
 """
 
 import os
+import sys
 from pathlib import Path
-from shutil import copyfile
+
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+LIMIT = 1 << 20  # the bounty's 1 MiB cap
 
 
-def write_entry(directory: Path) -> None:
-    directory.mkdir(parents=True, exist_ok=True)
-    copyfile(Path(__file__).with_name("entry.png"), directory / "entry.png")
+def main() -> int:
+    src = Path(__file__).resolve().parent / "entry.png"
+    data = src.read_bytes()
+    if not data.startswith(PNG_MAGIC) or len(data) > LIMIT:
+        print(f"entry.png is not a PNG under 1 MiB ({len(data)} bytes)", file=sys.stderr)
+        return 1
+    out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    out.mkdir(parents=True, exist_ok=True)
+    target = out / "entry.png"
+    target.write_bytes(data)
+    target.chmod(0o644)  # the grader reads outputs as another user
+    print(f"wrote {target} ({len(data)} bytes)")
+    return 0
 
 
 if __name__ == "__main__":
-    write_entry(Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")))
+    sys.exit(main())
